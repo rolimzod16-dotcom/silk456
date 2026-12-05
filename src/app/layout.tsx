@@ -4,6 +4,7 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "@/components/ui/toaster";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 
 const geistSans = Inter({
   variable: "--font-geist-sans",
@@ -39,6 +40,11 @@ export const metadata: Metadata = {
     images: [{ url: "/images/hero-silkroad.png", alt: "Camel caravan on the Silk Road" }],
   },
   twitter: { card: "summary_large_image" },
+  // Search Console / Yandex Webmaster ownership tags, set as Vercel env vars.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || undefined,
+  },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
 };
 
@@ -56,6 +62,15 @@ export default function RootLayout({
         <Toaster />
         <Analytics />
         <SpeedInsights />
+        <SiteAnalytics
+          consentKey="gst-consent"
+          loadVercel={false}
+          banner={{
+            text: "We use cookies for anonymous visit statistics (Google Analytics, Yandex Metrica) to improve the site.",
+            accept: "Accept",
+            decline: "Only essential",
+          }}
+        />
       </body>
     </html>
   );

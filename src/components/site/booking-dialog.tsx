@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useContent } from "@/lib/content-context";
 import { useLocale } from "@/lib/locale";
 import { useUiStore } from "@/lib/ui-store";
+import { trackLead } from "@/components/SiteAnalytics";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -83,6 +84,7 @@ function BookingForm({
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data?.error || t.failed);
+      trackLead("booking");
       setStatus("success");
       toast({ title: t.toast, description: t.toastText(selectedTour?.title ?? "") });
     } catch (err) {

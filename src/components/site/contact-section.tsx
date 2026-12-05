@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useContent } from "@/lib/content-context";
 import { useLocale } from "@/lib/locale";
 import { phoneHref } from "@/lib/site-content";
+import { trackLead } from "@/components/SiteAnalytics";
 
 const EMPTY = { name: "", email: "", subject: "", message: "", website: "" };
 
@@ -42,6 +43,7 @@ export function ContactSection() {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data?.error || "Error");
+      trackLead("inquiry");
       setStatus("ok");
       setForm(EMPTY);
       toast({ title: t.toastOk, description: t.okText });
