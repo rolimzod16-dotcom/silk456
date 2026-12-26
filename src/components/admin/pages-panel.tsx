@@ -161,7 +161,7 @@ export function PagesPanel({ pages, onSave }: { pages: PagesContent; onSave: (pa
         </Card>
       )}
 
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-[#d4a82a]/30 bg-[#faf5eb]/95 px-4 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-[#d4a82a]/30 bg-[#f1eeea]/95 px-4 py-3 backdrop-blur">
         <button type="button" className={buttonClass.primary} disabled={busy || !dirty} onClick={save}>
           {busy ? "Сохраняем…" : "Сохранить"}
         </button>

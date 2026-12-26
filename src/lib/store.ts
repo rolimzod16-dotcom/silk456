@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 
 /**
@@ -115,3 +115,35 @@ export function mutateDoc<S, T>(
   );
   return run;
 }
+
+/** Payloads of every document whose id is in [from, to), in id order. */
+export async function readRange(from: string, to: string): Promise<unknown[]> {
+  const backend = storeBackend();
+  if (backend === "file") {
+    const names = await readdir(path.join(process.cwd(), "data")).catch(() => [] as string[]);
+    const ids = names.filter((id) => id >= from && id < to).sort();
+    return (await Promise.all(ids.map((id) => readDoc(id)))).filter(Boolean);
+  }
+  const cfg = supabaseConfig();
+  if (!cfg) throw new Error("Storage is not configured");
+  const page = async (offset: number) => {
+    const query = new URLSearchParams({ select: "payload", order: "id", limit: String(PAGE), offset: String(offset) });
+    query.append("id", `gte.${from}`);
+    query.append("id", `lt.${to}`);
+    const response = await fetch(`${cfg.url}/rest/v1/cms_documents?${query}`, {
+      headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, Prefer: "count=exact" },
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Could not list documents (${response.status})`);
+    const rows = (await response.json()) as { payload: unknown }[];
+    const total = Number(response.headers.get("content-range")?.split("/")[1]) || rows.length;
+    return { rows: rows.map((row) => row.payload), total };
+  };
+  const first = await page(0);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, Math.ceil(first.total / PAGE) - 1) }, (_, i) => page((i + 1) * PAGE)),
+  );
+  return [first, ...rest].flatMap((part) => part.rows);
+}
+
+const PAGE = 1000;

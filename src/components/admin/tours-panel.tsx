@@ -57,13 +57,13 @@ function blankTour(): Tour {
   };
 }
 
-const STATUS_LABEL: Record<Departure["status"], string> = {
+export const DEPARTURE_STATUS: Record<Departure["status"], string> = {
   guaranteed: "Гарантирован",
   open: "Идёт набор",
   closed: "Набор закрыт",
 };
 
-const optionalCount = (v: string) => (v === "" ? undefined : Math.max(0, Math.round(Number(v)) || 0));
+export const optionalCount = (v: string) => (v === "" ? undefined : Math.max(0, Math.round(Number(v)) || 0));
 
 function slugify(value: string) {
   return value
@@ -302,7 +302,7 @@ function TourEditor({
         </button>
       </div>
 
-      <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b border-[#d4a82a]/30 bg-[#faf5eb]/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b border-[#d4a82a]/30 bg-[#f1eeea]/95 px-4 py-3 backdrop-blur">
         <span className="text-sm font-semibold">Язык текстов:</span>
         <div className="flex rounded-full bg-white p-1 shadow-sm">
           {(["en", "de"] as const).map((code) => (
@@ -602,7 +602,7 @@ function TourEditor({
                   value={row.status}
                   onChange={(e) => update({ status: e.target.value as Departure["status"] })}
                 >
-                  {Object.entries(STATUS_LABEL).map(([value, text]) => (
+                  {Object.entries(DEPARTURE_STATUS).map(([value, text]) => (
                     <option key={value} value={value}>
                       {text}
                     </option>
@@ -654,7 +654,7 @@ function TourEditor({
       </Card>
       )}
 
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-[#d4a82a]/30 bg-[#faf5eb]/95 px-4 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-[#d4a82a]/30 bg-[#f1eeea]/95 px-4 py-3 backdrop-blur">
         <button type="submit" className={buttonClass.primary} disabled={busy}>
           {busy ? "Сохраняем…" : isNew ? "Создать тур" : "Сохранить"}
         </button>

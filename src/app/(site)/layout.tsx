@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { BookingDialog } from "@/components/site/booking-dialog";
 import { JsonLd } from "@/components/site/json-ld";
 import { WhatsAppButton } from "@/components/site/whatsapp-button";
+import { VisitTracker } from "@/components/site/visit-tracker";
 import { getContent } from "@/lib/content";
 import { ContentProvider, LocalizedContent } from "@/lib/content-context";
 import { LocaleProvider } from "@/lib/locale";
@@ -21,6 +22,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <SiteFooter />
           <BookingDialog />
           <WhatsAppButton />
+          <VisitTracker />
         </div>
         </LocalizedContent>
       </LocaleProvider>

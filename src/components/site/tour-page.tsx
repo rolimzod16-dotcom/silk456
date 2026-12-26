@@ -29,17 +29,12 @@ import { TourCard } from "@/components/site/tours-section";
 import { useContent } from "@/lib/content-context";
 import { useLocale, useText } from "@/lib/locale";
 import { COMMON } from "@/lib/pages";
+import { formatRange } from "@/lib/dates";
 import { localizeTour, type Departure, type Tour, type TourDay } from "@/lib/tours";
 import { useUiStore } from "@/lib/ui-store";
 import { cn } from "@/lib/utils";
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
-
-function formatRange(d: Departure, locale: string) {
-  const fmt = new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
-  const start = fmt.format(new Date(`${d.start}T00:00:00`));
-  return d.end ? `${start} – ${fmt.format(new Date(`${d.end}T00:00:00`))}` : start;
-}
 
 export function TourPage({ tour: rawTour, related }: { tour: Tour; related: Tour[] }) {
   const tx = useText();

@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 
 function chipClass(active: boolean) {
   return active
-    ? "border-accent bg-accent text-accent-foreground"
-    : "border-white/30 bg-white/10 text-white hover:border-white/50 hover:bg-white/20";
+    ? "border-brand-amber bg-brand-amber text-navy"
+    : "border-white/70 text-white hover:bg-white/15";
 }
 
 export function TripFinder() {
@@ -55,10 +55,10 @@ export function TripFinder() {
   ];
 
   return (
-    <div className="mt-8 w-full max-w-5xl rounded-2xl border border-white/20 bg-white/10 p-5 text-left text-white shadow-lg backdrop-blur-md sm:p-6">
-      <div className="grid gap-5 md:grid-cols-[auto_auto_1fr] md:gap-0">
+    <div className="@container mt-8 w-full rounded-2xl border border-white/25 bg-navy/65 p-5 text-left text-white shadow-lg backdrop-blur-md">
+      <div className="grid gap-5 @4xl:grid-cols-[auto_auto_1fr] @4xl:gap-0">
         {groups.map((group, index) => (
-          <div key={group.title} className={cn(index > 0 && "md:border-l md:border-white/20 md:pl-7", index < 2 && "md:pr-7")}>
+          <div key={group.title} className={cn(index > 0 && "@4xl:border-l @4xl:border-white/60 @4xl:pl-7", index < 2 && "@4xl:pr-7")}>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80">{group.title}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {group.items.map((item) => (
@@ -67,7 +67,7 @@ export function TripFinder() {
                   type="button"
                   aria-pressed={item.on}
                   onClick={() => group.pick(item.id, item.on)}
-                  className={cn("rounded-full border px-3 py-1.5 text-[13px] transition", chipClass(item.on))}
+                  className={cn("rounded-lg border px-3 py-1.5 text-[13px] transition", chipClass(item.on))}
                 >
                   {item.label}
                 </button>
@@ -83,7 +83,7 @@ export function TripFinder() {
           <button
             type="button"
             onClick={showResults}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90"
+            className="rounded-md bg-brand-orange px-4 py-2 text-sm font-semibold text-white hover:bg-brand-orange/90"
           >
             {t.finder.showN(count)}
           </button>

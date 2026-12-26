@@ -3,6 +3,30 @@
  * Tour content itself comes from the admin and is shown as entered.
  */
 const en = {
+  departures: {
+    title: "Group Departures",
+    month: "Month",
+    destination: "Destination",
+    style: "Travel Style",
+    difficulty: "Difficulty",
+    priceRange: "Price Range",
+    guaranteedOnly: "Guaranteed only",
+    tour: "Tour",
+    dates: "Dates",
+    perPerson: "Per person",
+    perPersonShort: "per person",
+    availability: "Availability",
+    status: { guaranteed: "Guaranteed", open: "Open for booking", closed: "Fully booked" } as Record<string, string>,
+    join: "Join the Group",
+    waitingList: "Join the Waiting List",
+    waitingNote: (dates: string) => `Please add me to the waiting list for ${dates}.`,
+    noMatch: "No departures match these filters.",
+    none: "New group dates are coming soon.",
+    ownDates: "Prefer your own dates?",
+    privateTour: "Request a Private Tour",
+    privateNote: "I would like a private tour on my own dates.",
+    whatsapp: "Chat on WhatsApp",
+  },
   hero: {
     badge: "Small-group & private Silk Road tours",
     titleStart: "On the trails of the",
@@ -10,10 +34,6 @@ const en = {
     text: "From the turquoise domes of Samarkand to the high Pamir and the Kashgar bazaar. Small groups, local guides and ready-made routes across the old caravan lands.",
     viewTours: "View tours",
     plan: "Plan my journey",
-    statRoutes: "ready-made routes",
-    statCountries: "Silk Road countries",
-    statStyles: "travel styles",
-    statPrepay: "prepayment to book",
     scroll: "Scroll",
   },
   tours: {
@@ -254,6 +274,30 @@ const en = {
 export type UiText = typeof en;
 
 const de: UiText = {
+  departures: {
+    title: "Gruppentermine",
+    month: "Monat",
+    destination: "Reiseziel",
+    style: "Reisestil",
+    difficulty: "Schwierigkeit",
+    priceRange: "Preis",
+    guaranteedOnly: "Nur garantierte",
+    tour: "Reise",
+    dates: "Termin",
+    perPerson: "Pro Person",
+    perPersonShort: "pro Person",
+    availability: "Verfügbarkeit",
+    status: { guaranteed: "Garantiert", open: "Buchbar", closed: "Ausgebucht" } as Record<string, string>,
+    join: "Platz anfragen",
+    waitingList: "Auf die Warteliste",
+    waitingNote: (dates: string) => `Bitte setzen Sie mich auf die Warteliste für ${dates}.`,
+    noMatch: "Keine Termine für diese Filter.",
+    none: "Neue Gruppentermine folgen in Kürze.",
+    ownDates: "Lieber eigene Termine?",
+    privateTour: "Private Reise anfragen",
+    privateNote: "Ich möchte eine private Reise zu eigenen Terminen.",
+    whatsapp: "Über WhatsApp schreiben",
+  },
   hero: {
     badge: "Seidenstraßen-Reisen in kleinen Gruppen und privat",
     titleStart: "Auf den Spuren der",
@@ -261,10 +305,6 @@ const de: UiText = {
     text: "Von den türkisfarbenen Kuppeln Samarkands bis in den hohen Pamir und zum Basar von Kaschgar. Kleine Gruppen, lokale Guides und fertige Routen durch die alten Karawanenländer.",
     viewTours: "Reisen ansehen",
     plan: "Reise planen",
-    statRoutes: "fertige Routen",
-    statCountries: "Länder der Seidenstraße",
-    statStyles: "Reisestile",
-    statPrepay: "Anzahlung zum Buchen",
     scroll: "Nach unten",
   },
   tours: {

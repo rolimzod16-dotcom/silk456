@@ -3,6 +3,7 @@ import { getContent, getTour } from "@/lib/content";
 import { bookingSchema, clientIp, isBot, rateLimited } from "@/lib/forms";
 import { addBooking } from "@/lib/leads";
 import { sendMail } from "@/lib/mailer";
+import { priceOn } from "@/lib/tours";
 import { leadLine, notifyTelegram } from "@/lib/telegram";
 
 export async function POST(req: Request) {
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
       travelDate: input.travelDate,
       message: input.message || null,
     });
-    const total = tour.price * booking.travelers;
+    const total = priceOn(tour, booking.travelDate) * booking.travelers;
 
     // Notifications run after the response, without delaying the visitor.
     after(async () => {

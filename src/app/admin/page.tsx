@@ -1,12 +1,16 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { ExternalLink, LogOut } from "lucide-react";
+import Image from "next/image";
+import { BarChart3, CalendarDays, ClipboardList, ExternalLink, House, LogOut, Map as MapIcon, Settings } from "lucide-react";
 import type { BookingLead, BookingStatus, InquiryLead } from "@/lib/leads";
 import type { SiteContent } from "@/lib/site-content";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { buttonClass, inputClass } from "@/components/admin/fields";
+import { AnalyticsPanel } from "@/components/admin/analytics-panel";
+import { DatesPanel } from "@/components/admin/dates-panel";
+import { OverviewPanel } from "@/components/admin/overview-panel";
 import { BookingsPanel, InquiriesPanel } from "@/components/admin/leads-panel";
 import { ToursPanel } from "@/components/admin/tours-panel";
 import { TestimonialsPanel } from "@/components/admin/testimonials-panel";
@@ -16,7 +20,9 @@ import { FaqPanel } from "@/components/admin/faq-panel";
 import { PagesPanel } from "@/components/admin/pages-panel";
 import { TeamPanel } from "@/components/admin/team-panel";
 
-type Tab = "bookings" | "inquiries" | "tours" | "countries" | "pages" | "faq" | "team" | "testimonials" | "settings";
+type Tab = "overview" | "analytics" | "dates" | "bookings" | "inquiries" | "tours" | "countries" | "pages" | "faq" | "team" | "testimonials" | "settings";
+
+type SubTab = { id: Tab; label: string; badge?: number };
 
 export default function AdminPage() {
   const { toast } = useToast();
@@ -24,7 +30,7 @@ export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<Tab>("bookings");
+  const [tab, setTab] = useState<Tab>("overview");
   const [bookings, setBookings] = useState<BookingLead[]>([]);
   const [inquiries, setInquiries] = useState<InquiryLead[]>([]);
   const [content, setContent] = useState<SiteContent | null>(null);
@@ -53,6 +59,8 @@ export default function AdminPage() {
     const timer = window.setTimeout(() => void load(), 0);
     return () => window.clearTimeout(timer);
   }, [load]);
+
+  const onUnauthorized = useCallback(() => setAuthed(false), []);
 
   async function onLogin(event: FormEvent) {
     event.preventDefault();
@@ -125,43 +133,37 @@ export default function AdminPage() {
   }
 
   const newCount = bookings.filter((b) => b.status === "new").length;
-  const tabs: { id: Tab; label: string; badge?: number }[] = [
-    { id: "bookings", label: "Заявки", badge: newCount },
-    { id: "inquiries", label: "Сообщения", badge: inquiries.length },
-    { id: "tours", label: "Туры" },
-    { id: "countries", label: "Страны" },
+  const settingsTabs: SubTab[] = [
+    { id: "settings", label: "Контакты" },
     { id: "pages", label: "Страницы" },
+    { id: "countries", label: "Страны" },
     { id: "faq", label: "FAQ" },
     { id: "team", label: "Команда" },
     { id: "testimonials", label: "Отзывы" },
-    { id: "settings", label: "Контакты" },
   ];
+  const leadTabs: SubTab[] = [
+    { id: "bookings", label: "Заявки на тур", badge: newCount },
+    { id: "inquiries", label: "Сообщения", badge: inquiries.length },
+  ];
+  const menu: { id: Tab; label: string; icon: typeof House; badge?: number; tabs?: SubTab[] }[] = [
+    { id: "overview", label: "Обзор", icon: House },
+    { id: "analytics", label: "Аналитика", icon: BarChart3 },
+    { id: "bookings", label: "Заявки", icon: ClipboardList, badge: newCount, tabs: leadTabs },
+    { id: "tours", label: "Туры", icon: MapIcon },
+    { id: "dates", label: "Даты и цены", icon: CalendarDays },
+    { id: "settings", label: "Настройки", icon: Settings, tabs: settingsTabs },
+  ];
+  const section = menu.find((item) => item.id === tab || item.tabs?.some((sub) => sub.id === tab)) ?? menu[0];
 
-  return (
-    <main className="min-h-screen bg-[#faf5eb] px-4 py-8 text-[#0f1225] sm:py-10">
-      <div className="mx-auto max-w-5xl">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0f1225]/50">Great Silk Trails</p>
-            <h1 className="mt-1 font-display text-4xl font-semibold">Админка</h1>
-          </div>
-          {authed && (
-            <div className="flex gap-2">
-              <a href="/" target="_blank" className={buttonClass.ghost}>
-                <ExternalLink className="size-4" /> Сайт
-              </a>
-              <button type="button" onClick={onLogout} className={buttonClass.ghost}>
-                <LogOut className="size-4" /> Выйти
-              </button>
-            </div>
-          )}
-        </div>
-
-        {!ready && <p className="mt-10 text-sm">Открываем…</p>}
-
-        {ready && !authed && (
-          <form onSubmit={onLogin} className="mt-10 max-w-sm rounded-2xl bg-white p-6 shadow-sm">
-            <label className="text-sm font-semibold" htmlFor="admin-password">
+  if (!ready || !authed) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#0b1a33] px-4 py-10 text-[#0b1a33]">
+        {!ready ? (
+          <p className="text-sm text-white">Открываем…</p>
+        ) : (
+          <form onSubmit={onLogin} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-sm">
+            <h1 className="font-display text-3xl font-semibold">Great Silk Trails</h1>
+            <label className="mt-5 block text-sm font-semibold" htmlFor="admin-password">
               Пароль
             </label>
             <input
@@ -178,60 +180,109 @@ export default function AdminPage() {
             </button>
           </form>
         )}
+      </main>
+    );
+  }
 
-        {authed && (
-          <>
-            <nav className="mt-6 flex gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-sm">
-              {tabs.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={cn(
-                    "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition",
-                    tab === item.id ? "bg-[#0f1225] text-white" : "text-[#0f1225]/70 hover:bg-[#0f1225]/5",
-                  )}
-                >
-                  {item.label}
-                  {!!item.badge && (
-                    <span className="rounded-full bg-[#d4a82a] px-1.5 text-xs text-[#0f1225]">{item.badge}</span>
-                  )}
-                </button>
-              ))}
-            </nav>
+  return (
+    <div className="min-h-screen bg-[#f1eeea] text-[#0b1a33] lg:pl-60">
+      <aside className="bg-[#0b1a33] text-white lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-60 lg:flex-col lg:overflow-y-auto lg:px-3 lg:py-6">
+        <div className="flex items-center gap-2.5 px-4 pt-4 lg:border-b lg:border-white/20 lg:px-2 lg:pb-5 lg:pt-0">
+          <Image src="/brand/logo.png" alt="" width={756} height={571} sizes="96px" className="h-10 w-auto" />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-xl font-semibold">Great Silk Trails</span>
+            <span className="mt-1 text-[10px] uppercase tracking-[0.2em] text-white/80">Silk Road Tours</span>
+          </span>
+          <div className="ml-auto flex lg:hidden">
+            <a href="/" target="_blank" aria-label="Открыть сайт" className="p-2.5">
+              <ExternalLink className="size-5" />
+            </a>
+            <button type="button" onClick={onLogout} aria-label="Выйти" className="p-2.5">
+              <LogOut className="size-5" />
+            </button>
+          </div>
+        </div>
+        <nav className="flex gap-1 overflow-x-auto p-3 lg:mt-5 lg:flex-col lg:overflow-visible lg:p-0">
+          {menu.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={section.id === item.id ? "page" : undefined}
+              onClick={() => setTab(item.id)}
+              className={cn(
+                "flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition lg:gap-4 lg:px-4 lg:py-3 lg:text-[15px]",
+                section.id === item.id ? "bg-[#30497a]" : "text-white/90 hover:bg-white/10",
+              )}
+            >
+              <item.icon className="size-5 shrink-0" />
+              {item.label}
+              {!!item.badge && <span className="rounded-full bg-[#f5a623] px-1.5 text-xs font-semibold text-[#0b1a33] lg:ml-auto">{item.badge}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="mt-auto hidden pt-6 text-sm text-white/75 lg:block">
+          <a href="/" target="_blank" className="flex items-center gap-4 rounded-lg px-4 py-2.5 hover:bg-white/10">
+            <ExternalLink className="size-5" /> Открыть сайт
+          </a>
+          <button type="button" onClick={onLogout} className="flex w-full items-center gap-4 rounded-lg px-4 py-2.5 hover:bg-white/10">
+            <LogOut className="size-5" /> Выйти
+          </button>
+        </div>
+      </aside>
 
-            {error && <p className="mt-4 text-sm text-red-700">{error}</p>}
-
-            <div className="mt-6">
-              {tab === "bookings" && (
-                <BookingsPanel bookings={bookings} onStatus={onStatus} onDelete={(id) => onDeleteLead("booking", id)} />
-              )}
-              {tab === "inquiries" && (
-                <InquiriesPanel inquiries={inquiries} onDelete={(id) => onDeleteLead("inquiry", id)} />
-              )}
-              {content && tab === "tours" && (
-                <ToursPanel tours={content.tours} onSave={(value) => saveSection("tours", value)} />
-              )}
-              {content && tab === "countries" && (
-                <CountriesPanel countries={content.countries} onSave={(value) => saveSection("countries", value)} />
-              )}
-              {content && tab === "pages" && <PagesPanel pages={content.pages} onSave={(value) => saveSection("pages", value)} />}
-              {content && tab === "faq" && <FaqPanel items={content.faq} onSave={(value) => saveSection("faq", value)} />}
-              {content && tab === "team" && <TeamPanel team={content.team} onSave={(value) => saveSection("team", value)} />}
-              {content && tab === "testimonials" && (
-                <TestimonialsPanel
-                  testimonials={content.testimonials}
-                  tourTitles={content.tours.map((t) => t.title)}
-                  onSave={(value) => saveSection("testimonials", value)}
-                />
-              )}
-              {content && tab === "settings" && (
-                <SettingsPanel settings={content.settings} onSave={(value) => saveSection("settings", value)} />
-              )}
-            </div>
-          </>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        {section.tabs && (
+          <nav className="mb-6 flex gap-1 overflow-x-auto rounded-lg bg-white p-1 shadow-sm">
+            {section.tabs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold transition",
+                  tab === item.id ? "bg-[#0b1a33] text-white" : "text-[#0b1a33]/70 hover:bg-[#0b1a33]/5",
+                )}
+              >
+                {item.label}
+                {!!item.badge && <span className="rounded-full bg-[#f5a623] px-1.5 text-xs text-[#0b1a33]">{item.badge}</span>}
+              </button>
+            ))}
+          </nav>
         )}
-      </div>
-    </main>
+
+        {error && <p className="mb-4 text-sm text-red-700">{error}</p>}
+
+        <div>
+          {tab === "overview" && <OverviewPanel bookings={bookings} tours={content?.tours ?? []} onOpen={setTab} />}
+          {tab === "analytics" && <AnalyticsPanel onUnauthorized={onUnauthorized} />}
+          {content && tab === "dates" && <DatesPanel tours={content.tours} onSave={(value) => saveSection("tours", value)} />}
+          {tab === "bookings" && (
+            <BookingsPanel bookings={bookings} onStatus={onStatus} onDelete={(id) => onDeleteLead("booking", id)} />
+          )}
+          {tab === "inquiries" && (
+            <InquiriesPanel inquiries={inquiries} onDelete={(id) => onDeleteLead("inquiry", id)} />
+          )}
+          {content && tab === "tours" && (
+            <ToursPanel tours={content.tours} onSave={(value) => saveSection("tours", value)} />
+          )}
+          {content && tab === "countries" && (
+            <CountriesPanel countries={content.countries} onSave={(value) => saveSection("countries", value)} />
+          )}
+          {content && tab === "pages" && <PagesPanel pages={content.pages} onSave={(value) => saveSection("pages", value)} />}
+          {content && tab === "faq" && <FaqPanel items={content.faq} onSave={(value) => saveSection("faq", value)} />}
+          {content && tab === "team" && <TeamPanel team={content.team} onSave={(value) => saveSection("team", value)} />}
+          {content && tab === "testimonials" && (
+            <TestimonialsPanel
+              testimonials={content.testimonials}
+              tourTitles={content.tours.map((t) => t.title)}
+              onSave={(value) => saveSection("testimonials", value)}
+            />
+          )}
+          {content && tab === "settings" && (
+            <SettingsPanel settings={content.settings} onSave={(value) => saveSection("settings", value)} />
+          )}
+        </div>
+      </main>
+    </div>
   );
 }

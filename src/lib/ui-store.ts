@@ -6,8 +6,10 @@ type UiState = {
   bookingTourSlug: string | null;
   /** Departure date picked on a tour page, prefilled in the form. */
   bookingDate: string | null;
+  /** Text prefilled in the notes, e.g. a waiting-list request. */
+  bookingNote: string;
   filters: TourFilters;
-  openBooking: (tourSlug?: string | null, date?: string | null) => void;
+  openBooking: (tourSlug?: string | null, date?: string | null, note?: string) => void;
   closeBooking: () => void;
   setFilters: (patch: Partial<TourFilters>) => void;
   clearFilters: () => void;
@@ -17,10 +19,11 @@ export const useUiStore = create<UiState>((set) => ({
   bookingOpen: false,
   bookingTourSlug: null,
   bookingDate: null,
+  bookingNote: "",
   filters: emptyFilters,
-  openBooking: (tourSlug = null, date = null) =>
-    set({ bookingOpen: true, bookingTourSlug: tourSlug, bookingDate: date }),
-  closeBooking: () => set({ bookingOpen: false, bookingTourSlug: null, bookingDate: null }),
+  openBooking: (tourSlug = null, date = null, note = "") =>
+    set({ bookingOpen: true, bookingTourSlug: tourSlug, bookingDate: date, bookingNote: note }),
+  closeBooking: () => set({ bookingOpen: false, bookingTourSlug: null, bookingDate: null, bookingNote: "" }),
   setFilters: (patch) =>
     set((state) => ({ filters: { ...state.filters, ...patch } })),
   clearFilters: () => set({ filters: emptyFilters }),

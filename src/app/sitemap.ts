@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     page("", 1, "weekly", ["/images/hero-silkroad.png"]),
     page("/tours", 0.9, "weekly", imagesFor(() => true)),
+    page("/group-departures", 0.9, "weekly"),
     ...tours.map((tour) => page(`/tours/${tour.slug}`, 0.8, "monthly", [tour.image])),
     page("/destinations", 0.8, "monthly"),
     ...COUNTRIES.map((c) => page(`/destinations/${c.id}`, 0.7, "monthly", imagesFor((t) => tourMeta(t).countries.includes(c.id)))),

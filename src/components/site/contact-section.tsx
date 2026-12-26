@@ -12,6 +12,7 @@ import { useContent } from "@/lib/content-context";
 import { useLocale } from "@/lib/locale";
 import { phoneHref } from "@/lib/site-content";
 import { trackLead } from "@/components/SiteAnalytics";
+import { visitForm } from "@/lib/visit-tracker";
 
 const EMPTY = { name: "", email: "", subject: "", message: "", website: "" };
 
@@ -44,6 +45,7 @@ export function ContactSection() {
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data?.error || "Error");
       trackLead("inquiry");
+      visitForm("sent");
       setStatus("ok");
       setForm(EMPTY);
       toast({ title: t.toastOk, description: t.okText });
@@ -53,7 +55,10 @@ export function ContactSection() {
     }
   }
 
-  const set = (key: keyof typeof EMPTY) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
+  const set = (key: keyof typeof EMPTY) => (value: string) => {
+    visitForm("started");
+    setForm((f) => ({ ...f, [key]: value }));
+  };
 
   return (
     <section id="contact" className="relative scroll-mt-24 bg-background py-20 sm:py-28">

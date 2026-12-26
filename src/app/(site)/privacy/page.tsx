@@ -41,6 +41,11 @@ export default function PrivacyPage() {
           We measure visits with Vercel Web Analytics, which counts page views anonymously and does not use cookies or
           track you across other websites.
         </p>
+        <p>
+          We also keep our own visit statistics: the pages viewed, time on the site, country and city, the site you came
+          from, and whether you opened a form or WhatsApp. This uses no cookies, and we do not store your IP address or
+          link these figures to your name. If you accept cookies, Google Analytics and Yandex Metrica are used as well.
+        </p>
         <h2>Your rights</h2>
         <p>
           You can ask us to update or delete your details at any time — just{" "}

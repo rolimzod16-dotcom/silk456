@@ -55,3 +55,5 @@ server.log
 # local database
 /db/*.db
 /data/silk456-leads.json
+# local copies of the site documents (visits, leads, content)
+/data/

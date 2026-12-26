@@ -118,6 +118,26 @@ export type Departure = {
   note?: string
 }
 
+/** Price of the departure on that date; the tour's base price for any other date. */
+export function priceOn(tour: Tour, date: string) {
+  return tour.departures?.find((d) => d.start === date)?.price ?? tour.price
+}
+
+/** Fixed departures that have not started yet, across all tours, soonest first. */
+export function upcomingDepartures(tours: Tour[]) {
+  const today = new Date().toISOString().slice(0, 10)
+  return tours
+    .flatMap((tour) => (tour.departures ?? []).map((departure) => ({ tour, departure })))
+    .filter(({ departure }) => departure.start >= today)
+    .sort((a, b) => a.departure.start.localeCompare(b.departure.start))
+}
+
+/** "2027" or "2027–2028", taken from the dates themselves; empty when there are none. */
+export function departureYears(tours: Tour[]) {
+  const years = upcomingDepartures(tours).map(({ departure }) => departure.start.slice(0, 4))
+  return years.length ? [...new Set([years[0], years[years.length - 1]])].join("–") : ""
+}
+
 export const tours: Tour[] = [
   {
     slug: "samarkand-gold",

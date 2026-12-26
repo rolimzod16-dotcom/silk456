@@ -7,6 +7,7 @@ import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useContent } from "@/lib/content-context";
 import { useLocale } from "@/lib/locale";
+import { departureYears } from "@/lib/tours";
 import { phoneHref } from "@/lib/site-content";
 import { FooterPartners } from "@/components/site/partner-sites";
 
@@ -21,6 +22,7 @@ export function SiteFooter() {
   const tourLinks = [
     ...tours.slice(0, 5).map((tour) => ({ label: tour.title, href: `/tours/${tour.slug}` })),
     { label: t.allTours, href: "/tours" },
+    { label: `${departureYears(tours)} ${ui.departures.title}`.trim(), href: "/group-departures" },
   ];
   const companyLinks = [
     { label: t.links.about, href: "/about" },
@@ -63,7 +65,7 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="mt-auto border-t border-border bg-spice-dark text-white/80">
+    <footer className="mt-auto border-t border-border bg-navy text-white/80">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">

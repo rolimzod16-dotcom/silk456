@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,8 @@ import { useContent } from "@/lib/content-context";
 import { useLocale } from "@/lib/locale";
 import { useUiStore } from "@/lib/ui-store";
 import { trackLead } from "@/components/SiteAnalytics";
+import { priceOn } from "@/lib/tours";
+import { visitForm } from "@/lib/visit-tracker";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -21,6 +23,7 @@ export function BookingDialog() {
   const open = useUiStore((s) => s.bookingOpen);
   const presetSlug = useUiStore((s) => s.bookingTourSlug);
   const presetDate = useUiStore((s) => s.bookingDate);
+  const presetNote = useUiStore((s) => s.bookingNote);
   const close = useUiStore((s) => s.closeBooking);
   const { ui } = useLocale();
 
@@ -32,7 +35,7 @@ export function BookingDialog() {
           <DialogDescription>{ui.booking.text}</DialogDescription>
         </DialogHeader>
         {/* Mounted only while open, so every opening starts with a fresh form. */}
-        {open && <BookingForm presetSlug={presetSlug} presetDate={presetDate} onDone={close} />}
+        {open && <BookingForm presetSlug={presetSlug} presetDate={presetDate} presetNote={presetNote} onDone={close} />}
       </DialogContent>
     </Dialog>
   );
@@ -41,10 +44,12 @@ export function BookingDialog() {
 function BookingForm({
   presetSlug,
   presetDate,
+  presetNote,
   onDone,
 }: {
   presetSlug: string | null;
   presetDate: string | null;
+  presetNote: string;
   onDone: () => void;
 }) {
   const { tours } = useContent();
@@ -58,10 +63,12 @@ function BookingForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(presetNote);
   const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => visitForm("opened"), []);
 
   const selectedTour = tours.find((tour) => tour.slug === tourSlug);
   const people = Number(travelers) || 1;
@@ -85,6 +92,7 @@ function BookingForm({
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data?.error || t.failed);
       trackLead("booking");
+      visitForm("sent");
       setStatus("success");
       toast({ title: t.toast, description: t.toastText(selectedTour?.title ?? "") });
     } catch (err) {
@@ -109,7 +117,7 @@ function BookingForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-4">
+    <form onSubmit={handleSubmit} onInput={() => visitForm("started")} className="grid gap-4">
       <HoneypotField value={website} onChange={setWebsite} />
       <div className="grid gap-1.5">
         <Label htmlFor="b-tour">{t.tour} *</Label>
@@ -174,7 +182,7 @@ function BookingForm({
         <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/50 p-3">
           <div className="text-sm text-muted-foreground">{t.total(people)}</div>
           <div className="font-display text-2xl font-semibold text-primary">
-            ${(selectedTour.price * people).toLocaleString("en-US")}
+            ${(priceOn(selectedTour, travelDate) * people).toLocaleString("en-US")}
           </div>
         </div>
       )}
